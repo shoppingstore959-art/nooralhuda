@@ -161,11 +161,17 @@ footer .fn{font-family:'Amiri',serif;color:var(--teal);font-size:20px}
 </footer>
 
 <script>
-fetch('https://api.github.com/repos/shoppingstore959-art/nooralhuda/releases/latest').then(function(r){return r.json()}).then(function(j){
-  var a=((j&&j.assets)||[]).find(function(x){return x.name==='nooralhuda.apk'})||((j&&j.assets)||[])[0];
-  if(a&&typeof a.download_count==='number'){
+fetch('https://api.github.com/repos/shoppingstore959-art/nooralhuda/releases?per_page=100').then(function(r){return r.json()}).then(function(list){
+  if(!Array.isArray(list)||!list.length)return;
+  var total=0,found=false;
+  list.forEach(function(rel){
+    ((rel&&rel.assets)||[]).forEach(function(a){
+      if(a.name==='nooralhuda.apk'&&typeof a.download_count==='number'){total+=a.download_count;found=true;}
+    });
+  });
+  if(found){
     var el=document.getElementById('dlcount');
-    el.textContent='عدد التحميلات حتى الآن: '+a.download_count.toLocaleString('ar-EG');
+    el.textContent='عدد التحميلات حتى الآن: '+total.toLocaleString('ar-EG');
     el.style.display='block';
   }
 }).catch(function(){});
